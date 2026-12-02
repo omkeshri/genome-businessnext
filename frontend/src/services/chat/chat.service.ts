@@ -21,28 +21,14 @@ export interface AgentResponse {
   routing_suggested: string | null;
 }
 
-export interface Customer {
-  customer_id: string;
-  name: string;
-  card_product: string;
-}
-
 interface ChatRequest {
   customer_id: string;
   message: string;
 }
 
-class ChatService {
+export default class ChatService {
   async sendMessage(payload: ChatRequest): Promise<AgentResponse> {
     const { data } = await api.post<AgentResponse>("/chat", payload);
     return data;
   }
-
-  async getCustomers(): Promise<Customer[]> {
-    const { data } = await api.get<Customer[]>("/customers");
-    return data;
-  }
 }
-
-const chatService = new ChatService();
-export default chatService;

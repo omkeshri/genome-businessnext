@@ -1,5 +1,5 @@
 import { useEffect, useRef } from "react";
-import type { ChatMessage } from "@/contexts/chat/chat.provider";
+import type { ChatMessage } from "../containers/chat.container";
 import MessageBubble from "./message-bubble";
 import TypingIndicator from "./typing-indicator";
 

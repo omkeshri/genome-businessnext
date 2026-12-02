@@ -1,12 +1,9 @@
-import json
-from pathlib import Path
-
 from dotenv import load_dotenv
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 
 from modules.agent.router import router as agent_router
-from schemas import CustomerSummary
+from modules.customers.router import router as customers_router
 
 load_dotenv()
 
@@ -20,23 +17,9 @@ app.add_middleware(
 )
 
 app.include_router(agent_router)
-
-DATA_DIR = Path(__file__).resolve().parent.parent.parent / "data"
+app.include_router(customers_router)
 
 
 @app.get("/api/health")
 def health():
     return {"status": "ok"}
-
-
-@app.get("/api/customers", response_model=list[CustomerSummary])
-def get_customers():
-    accounts = json.loads((DATA_DIR / "accounts.json").read_text())
-    return [
-        CustomerSummary(
-            customer_id=a["customer_id"],
-            name=a["name"],
-            card_product=a["card_product"],
-        )
-        for a in accounts.values()
-    ]

@@ -1,47 +1,80 @@
-import { useEffect, useCallback } from "react";
-import { useChat } from "@/contexts/chat/chat.hook";
-import chatService from "@/services/chat/chat.service";
+import { useState, useCallback } from "react";
+import ChatService, { type AgentResponse } from "@/services/chat/chat.service";
+import type { Customer } from "@/services/customer/customer.service";
 import CustomerSelector from "../components/customer-selector";
 import MessageList from "../components/message-list";
 import ChatInput from "../components/chat-input";
 
-export default function ChatContainer() {
-  const {
-    messages,
-    isLoading,
-    error,
-    selectedCustomer,
-    customers,
-    setSelectedCustomer,
-    setCustomers,
-    sendMessage,
-    clearMessages,
-  } = useChat();
+const chatService = new ChatService();
 
-  useEffect(() => {
-    chatService
-      .getCustomers()
-      .then(setCustomers)
-      .catch(() => {
-        /* backend not running yet */
-      });
-  }, [setCustomers]);
+export interface ChatMessage {
+  id: string;
+  role: "user" | "agent";
+  content: string;
+  timestamp: Date;
+  response?: AgentResponse;
+}
 
-  const handleSelectCustomer = useCallback(
-    (customer: typeof selectedCustomer) => {
-      setSelectedCustomer(customer);
-      clearMessages();
+interface ChatContainerProps {
+  initialCustomers: Customer[];
+}
+
+export default function ChatContainer({ initialCustomers }: ChatContainerProps) {
+  const [messages, setMessages] = useState<ChatMessage[]>([]);
+  const [isLoading, setIsLoading] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+  const [selectedCustomer, setSelectedCustomer] = useState<Customer | null>(null);
+
+  const sendMessage = useCallback(
+    async (content: string) => {
+      if (!selectedCustomer) return;
+
+      const userMessage: ChatMessage = {
+        id: crypto.randomUUID(),
+        role: "user",
+        content,
+        timestamp: new Date(),
+      };
+
+      setMessages((prev) => [...prev, userMessage]);
+      setIsLoading(true);
+      setError(null);
+
+      try {
+        const response = await chatService.sendMessage({
+          customer_id: selectedCustomer.customer_id,
+          message: content,
+        });
+
+        const agentMessage: ChatMessage = {
+          id: crypto.randomUUID(),
+          role: "agent",
+          content: response.message,
+          timestamp: new Date(),
+          response,
+        };
+
+        setMessages((prev) => [...prev, agentMessage]);
+      } catch {
+        setError("Failed to get a response. Please try again.");
+      } finally {
+        setIsLoading(false);
+      }
     },
-    [setSelectedCustomer, clearMessages],
+    [selectedCustomer],
   );
 
-  const handleClear = useCallback(() => {
-    clearMessages();
-  }, [clearMessages]);
+  const handleSelectCustomer = useCallback(
+    (customer: Customer | null) => {
+      setSelectedCustomer(customer);
+      setMessages([]);
+      setError(null);
+    },
+    [],
+  );
 
   return (
     <div className="flex flex-col h-screen bg-background">
-      {/* Header */}
       <header className="flex items-center gap-3 px-4 h-14 border-b border-border bg-surface shrink-0">
         <div className="w-8 h-8 rounded-lg bg-primary flex-center">
           <svg
@@ -68,25 +101,21 @@ export default function ChatContainer() {
         </div>
       </header>
 
-      {/* Customer selector */}
       <CustomerSelector
-        customers={customers}
+        customers={initialCustomers}
         selectedCustomer={selectedCustomer}
         onSelect={handleSelectCustomer}
-        onClear={handleClear}
+        onClear={() => { setMessages([]); setError(null); }}
       />
 
-      {/* Error banner */}
       {error && (
         <div className="mx-4 mt-3 px-4 py-2 bg-danger/10 border border-danger/20 rounded-lg text-sm text-danger">
           {error}
         </div>
       )}
 
-      {/* Messages */}
       <MessageList messages={messages} isLoading={isLoading} />
 
-      {/* Input */}
       <ChatInput onSend={sendMessage} isDisabled={isLoading || !selectedCustomer} />
     </div>
   );

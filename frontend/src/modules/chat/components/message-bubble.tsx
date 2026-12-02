@@ -1,4 +1,4 @@
-import type { ChatMessage } from "@/contexts/chat/chat.provider";
+import type { ChatMessage } from "../containers/chat.container";
 import CitationBadge from "./citation-badge";
 
 interface MessageBubbleProps {

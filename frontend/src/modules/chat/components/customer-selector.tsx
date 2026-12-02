@@ -1,4 +1,4 @@
-import type { Customer } from "@/services/chat/chat.service";
+import type { Customer } from "@/services/customer/customer.service";
 
 interface CustomerSelectorProps {
   customers: Customer[];
