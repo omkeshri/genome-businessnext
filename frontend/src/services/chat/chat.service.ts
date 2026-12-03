@@ -7,9 +7,10 @@ interface Citation {
 }
 
 interface ServiceRequest {
-  request_id: string;
-  queue: string;
+  sr_id: string;
+  category: string;
   sla_hours: number;
+  summary: string;
 }
 
 export interface AgentResponse {

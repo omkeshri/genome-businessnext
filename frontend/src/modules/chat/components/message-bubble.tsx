@@ -93,9 +93,12 @@ export default function MessageBubble({ message }: MessageBubbleProps) {
                 Service Request Created
               </p>
               <div className="text-xs text-muted-foreground space-y-0.5">
-                <p>ID: {response.service_request.request_id}</p>
-                <p>Queue: {response.service_request.queue}</p>
+                <p>ID: {response.service_request.sr_id}</p>
+                <p>Queue: {response.service_request.category}</p>
                 <p>SLA: {response.service_request.sla_hours} hours</p>
+                {response.service_request.summary && (
+                  <p>Summary: {response.service_request.summary}</p>
+                )}
               </div>
             </div>
           )}
