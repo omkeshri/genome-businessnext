@@ -86,14 +86,11 @@ def _extract_json_object(text: str) -> str:
 
 def verify_relevance(query: str, candidates: list[RetrievalResult]) -> list[RetrievalResult]:
     provider = get_llm_provider()
-
-    if provider.get_model_name() == "claude-cli":
-        return _verify_batch(query, candidates, provider)
-    return _verify_individual(query, candidates, provider)
+    return _verify_batch(query, candidates, provider)
 
 
 def _verify_batch(query: str, candidates: list[RetrievalResult], provider) -> list[RetrievalResult]:
-    """Single LLM call for all candidates — used by CLI provider to avoid per-doc subprocess overhead."""
+    """Single LLM call for all candidates."""
     doc_parts = []
     for i, c in enumerate(candidates):
         doc_parts.append(f"--- Document {i+1} ---\nID: {c.document_id}\nTitle: {c.title}\nContent:\n{c.content}")
@@ -139,7 +136,8 @@ Document Content:
                 messages=[{"role": "user", "content": message}],
                 system=VERIFY_PROMPT,
             )
-            text = _extract_json_object(response["content"].strip())
+            raw = response["content"].strip()
+            text = _extract_json_object(raw)
             result = json.loads(text)
             candidate.relevance = result.get("relevance", "irrelevant")
             candidate.evidence = result.get("evidence", "")

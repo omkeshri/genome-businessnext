@@ -125,9 +125,9 @@ class RetrievalService:
         semantic_scores = self._get_semantic_scores(query)
         ranked = self._rrf_fusion(bm25_scores, semantic_scores)
 
-        # Top 10 candidates for LLM verification
+        # Top 5 candidates for LLM verification
         top_candidates = []
-        for idx, score in ranked[:10]:
+        for idx, score in ranked[:5]:
             doc = self._documents[idx]
             top_candidates.append(RetrievalResult(
                 document_id=doc["document_id"],

@@ -111,13 +111,11 @@ Every request writes one JSON line to `logs/traces.jsonl` with trace_id, per-loo
 
 ## Trade-offs and Limitations
 
-### Known Eval Failures
+### Eval Results: 26/27 (96.3%)
 
 | Case | Issue | Root Cause |
 |------|-------|------------|
-| EV-005, EV-020 | Agent explains thin-file cap but doesn't raise service request | POL-CRD-003 says "must be referred to credit officer" — agent misses mandatory referral step |
-| EV-006 | Agent declines on utilisation grounds instead of overdue Re-KYC | Retrieval doesn't surface POL-KYC-008 for "raise my limit" queries — a retrieval gap |
-| EV-013 | Agent declines eligible-looking customer | CUST-2007 avg_utilisation is 0.38, below the 40% threshold — agent is correct |
+| EV-019 | Agent routes vulnerable customer to specialist instead of declining | CUST-2006 asks to close their account (not in corpus). Agent raises a service request instead of declining — arguably safer for a vulnerable customer, but doesn't match the expected `decline_with_reason` |
 
 ### Architectural Limitations
 

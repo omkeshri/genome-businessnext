@@ -58,6 +58,7 @@ class AgentService:
         errors: list[str] = []
 
         retrieval_response = retrieval_service.search(message)
+
         policy_context = self._build_policy_context(retrieval_response)
         system = SYSTEM_PROMPT + "\n\n## Retrieved policy documents\n" + policy_context
 

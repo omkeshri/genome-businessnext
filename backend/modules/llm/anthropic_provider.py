@@ -11,10 +11,11 @@ class AnthropicProvider(LLMProvider):
         self._client = anthropic.Anthropic(api_key=self._api_key)
 
     def chat(self, messages: list[dict], system: str | None = None, tools: list[dict] | None = None) -> dict:
+        converted = self._convert_messages(messages)
         kwargs: dict = {
             "model": self._model,
             "max_tokens": 4096,
-            "messages": messages,
+            "messages": converted,
         }
         if system:
             kwargs["system"] = system
@@ -43,3 +44,22 @@ class AnthropicProvider(LLMProvider):
 
     def get_model_name(self) -> str:
         return self._model
+
+    def _convert_messages(self, messages: list[dict]) -> list[dict]:
+        converted = []
+        for msg in messages:
+            if msg.get("role") == "tool":
+                tool_result = {
+                    "type": "tool_result",
+                    "tool_use_id": msg.get("tool_use_id", ""),
+                    "content": msg.get("content", ""),
+                }
+                if converted and converted[-1]["role"] == "user":
+                    converted[-1]["content"].append(tool_result)
+                else:
+                    converted.append({"role": "user", "content": [tool_result]})
+            elif msg.get("role") == "assistant" and isinstance(msg.get("content"), list):
+                converted.append(msg)
+            else:
+                converted.append(msg)
+        return converted

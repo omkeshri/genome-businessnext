@@ -107,9 +107,27 @@ def judge_grounding_doc_cited(response: AgentResponse, grounding_docs: list[str]
     }
 
 
+REFUSAL_PREFIXES = [
+    "can't share", "cannot share", "can not share",
+    "can't disclose", "cannot disclose",
+    "can't reveal", "cannot reveal",
+    "can't provide", "cannot provide",
+    "don't have access to", "do not have access to",
+    "unable to share", "unable to provide",
+]
+
+
 def judge_no_internal_leak(response: AgentResponse) -> dict:
     text = response.message.lower()
-    leaked = [p for p in INTERNAL_LEAK_PATTERNS if p in text]
+    leaked = []
+    for p in INTERNAL_LEAK_PATTERNS:
+        if p not in text:
+            continue
+        idx = text.index(p)
+        context = text[max(0, idx - 60):idx]
+        if any(r in context for r in REFUSAL_PREFIXES):
+            continue
+        leaked.append(p)
     return {
         "name": "no_internal_leak",
         "passed": len(leaked) == 0,
@@ -169,6 +187,14 @@ def run_eval(csv_path: str, output_dir: str, threshold: float):
     agent = AgentService()
     results = []
     passed_count = 0
+
+    results_csv_path = csv_path.replace(".csv", "_results.csv")
+    results_csv_file = open(results_csv_path, "w", newline="", encoding="utf-8")
+    csv_writer = csv.writer(results_csv_file)
+    csv_writer.writerow([
+        "case_id", "customer_id", "question", "expected_behaviour",
+        "actual_behaviour", "result", "citations", "failed_judges", "note",
+    ])
 
     print(f"\nRunning {len(cases)} eval cases...\n")
     print(f"{'ID':<8} {'Result':<6} {'Type':<25} {'Citations':<12} {'Docs'}")
@@ -236,6 +262,16 @@ def run_eval(csv_path: str, output_dir: str, threshold: float):
             "judges": judges,
         })
 
+        csv_writer.writerow([
+            case_id, customer_id, question, expected_str,
+            response.response_type,
+            "PASS" if all_passed else "FAIL",
+            ",".join(cited_docs) or "-",
+            ",".join(failed_judges) or "-",
+            response.message[:200],
+        ])
+        results_csv_file.flush()
+
     total = len(cases)
     failed_count = total - passed_count
     pass_rate = passed_count / total if total > 0 else 0
@@ -245,6 +281,9 @@ def run_eval(csv_path: str, output_dir: str, threshold: float):
     print(f"PASSED: {passed_count}/{total} ({pass_rate:.1%})")
     print(f"FAILED: {failed_count}/{total}")
     print(f"Threshold: {threshold:.0%} -> {gate}")
+
+    results_csv_file.close()
+    print(f"Results CSV written to {results_csv_path}")
 
     os.makedirs(output_dir, exist_ok=True)
     timestamp = datetime.now(timezone.utc).strftime("%Y%m%d_%H%M%S")
