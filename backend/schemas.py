@@ -26,6 +26,7 @@ class AgentResponse(BaseModel):
     service_request: ServiceRequest | None = None
     decline_reason_code: str | None = None
     routing_suggested: str | None = None
+    trace_id: str | None = None
 
 
 class CustomerSummary(BaseModel):

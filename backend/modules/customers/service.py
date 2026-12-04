@@ -1,9 +1,7 @@
 import json
-from pathlib import Path
 
 from schemas import CustomerSummary
-
-DATA_DIR = Path(__file__).resolve().parent.parent.parent.parent.parent / "data"
+from .constants import DATA_DIR
 
 
 class CustomerService:

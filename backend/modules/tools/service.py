@@ -1,22 +1,8 @@
 import json
 import random
 import time
-from pathlib import Path
 
-DATA_DIR = Path(__file__).resolve().parent.parent.parent.parent.parent / "data"
-
-QUEUE_SLA = {
-    "CARDS_URGENT": 4,
-    "DISPUTES": 48,
-    "SELFSERVE": 24,
-    "CREDIT_OPS": 72,
-    "PAYMENTS": 48,
-    "COMPLAINTS": 120,
-    "GENERAL": 24,
-}
-
-
-CORPUS_DIR = DATA_DIR / "policy_corpus"
+from .constants import DATA_DIR, CORPUS_DIR, QUEUE_SLA
 
 
 class ToolService:

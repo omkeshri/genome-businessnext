@@ -8,9 +8,7 @@ from sklearn.metrics.pairwise import cosine_similarity
 
 from .schemas import RetrievalResponse, RetrievalResult
 from .verifier import verify_relevance
-
-CORPUS_DIR = Path(__file__).resolve().parent.parent.parent.parent.parent / "data" / "policy_corpus"
-RRF_K = 60
+from .constants import CORPUS_DIR, RRF_K
 
 
 class RetrievalService:
