@@ -1,12 +1,32 @@
+import { useState, useEffect } from "react";
+
+const KEYWORDS = [
+  "Thinking",
+  "Retrieving",
+  "Analyzing",
+  "Verifying",
+  "Grounding",
+  "Formulating",
+];
+
 export default function TypingIndicator() {
+  const [index, setIndex] = useState(0);
+
+  useEffect(() => {
+    const interval = setInterval(() => {
+      setIndex((prev) => (prev + 1) % KEYWORDS.length);
+    }, 2500);
+    return () => clearInterval(interval);
+  }, []);
+
   return (
-    <div className="flex items-start gap-3 animate-fade-in">
-      <div className="w-8 h-8 rounded-full bg-primary/10 flex-center shrink-0">
+    <div className="flex items-start gap-3 animate-slide-up">
+      <div className="w-9 h-9 rounded-xl bg-[#da7756]/10 flex-center shrink-0">
         <svg
-          className="w-4 h-4 text-primary"
-          fill="none"
+          className="w-5 h-5 text-[#da7756] animate-spin-slow"
           viewBox="0 0 24 24"
-          strokeWidth={2}
+          fill="none"
+          strokeWidth={1.5}
           stroke="currentColor"
         >
           <path
@@ -16,17 +36,23 @@ export default function TypingIndicator() {
           />
         </svg>
       </div>
-      <div className="bg-surface border border-border rounded-2xl rounded-tl-sm px-4 py-3 shadow-xs">
-        <div className="flex gap-1.5">
-          <span className="w-2 h-2 rounded-full bg-muted-foreground/40 animate-pulse" />
-          <span
-            className="w-2 h-2 rounded-full bg-muted-foreground/40 animate-pulse"
-            style={{ animationDelay: "300ms" }}
-          />
-          <span
-            className="w-2 h-2 rounded-full bg-muted-foreground/40 animate-pulse"
-            style={{ animationDelay: "600ms" }}
-          />
+
+      <div className="bg-surface border border-border rounded-2xl rounded-tl-md px-4 py-3 shadow-sm">
+        <div className="flex items-center gap-2.5">
+          <div className="flex gap-1">
+            <span className="w-1.5 h-1.5 rounded-full bg-[#da7756] animate-pulse" />
+            <span
+              className="w-1.5 h-1.5 rounded-full bg-[#da7756] animate-pulse"
+              style={{ animationDelay: "300ms" }}
+            />
+            <span
+              className="w-1.5 h-1.5 rounded-full bg-[#da7756] animate-pulse"
+              style={{ animationDelay: "600ms" }}
+            />
+          </div>
+          <span className="text-xs font-medium text-[#da7756]">
+            {KEYWORDS[index]}
+          </span>
         </div>
       </div>
     </div>

@@ -21,10 +21,11 @@ export default function CitationBadge({
         type="button"
         onClick={() => quote && setIsExpanded(!isExpanded)}
         className={`
-          inline-flex items-center gap-1 px-2 py-0.5 text-xs font-medium
-          rounded-full border border-info/30 bg-info/10 text-info
-          transition-colors duration-150
-          ${quote ? "hover:bg-info/20 cursor-pointer" : "cursor-default"}
+          inline-flex items-center gap-1 px-2 py-0.5 text-[11px] font-medium
+          rounded-md border border-info/30 bg-info/10 text-info
+          transition-all duration-150
+          ${quote ? "hover:bg-info/20 hover:border-info/40 cursor-pointer" : "cursor-default"}
+          ${isExpanded ? "bg-info/20 border-info/40" : ""}
         `}
       >
         <svg
@@ -43,9 +44,13 @@ export default function CitationBadge({
         {label}
       </button>
       {isExpanded && quote && (
-        <span className="absolute left-0 top-full mt-1 z-(--z-dropdown) w-64 p-2 text-xs text-foreground bg-surface border border-border rounded-lg shadow-md animate-fade-in">
-          &ldquo;{quote}&rdquo;
-        </span>
+        <div
+          className="absolute left-0 top-full mt-1.5 w-72 p-3 rounded-xl border shadow-lg animate-fade-in"
+          style={{ zIndex: 1000, backgroundColor: "#fff", borderColor: "#cbd5e1" }}
+        >
+          <p style={{ fontSize: 10, fontWeight: 600, color: "#64748b", textTransform: "uppercase", letterSpacing: "0.05em", marginBottom: 6 }}>Source</p>
+          <p style={{ fontSize: 13, color: "#0f172a", lineHeight: 1.6 }}>&ldquo;{quote}&rdquo;</p>
+        </div>
       )}
     </span>
   );

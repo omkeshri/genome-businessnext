@@ -75,30 +75,39 @@ export default function ChatContainer({ initialCustomers }: ChatContainerProps) 
 
   return (
     <div className="flex flex-col h-screen bg-background">
-      <header className="flex items-center gap-3 px-4 h-14 border-b border-border bg-surface shrink-0">
-        <div className="w-8 h-8 rounded-lg bg-primary flex-center">
-          <svg
-            className="w-5 h-5 text-primary-foreground"
-            fill="none"
-            viewBox="0 0 24 24"
-            strokeWidth={2}
-            stroke="currentColor"
-          >
-            <path
-              strokeLinecap="round"
-              strokeLinejoin="round"
-              d="M9.813 15.904 9 18.75l-.813-2.846a4.5 4.5 0 0 0-3.09-3.09L2.25 12l2.846-.813a4.5 4.5 0 0 0 3.09-3.09L9 5.25l.813 2.846a4.5 4.5 0 0 0 3.09 3.09L15.75 12l-2.846.813a4.5 4.5 0 0 0-3.09 3.09ZM18.259 8.715 18 9.75l-.259-1.035a3.375 3.375 0 0 0-2.455-2.456L14.25 6l1.036-.259a3.375 3.375 0 0 0 2.455-2.456L18 2.25l.259 1.035a3.375 3.375 0 0 0 2.455 2.456L21.75 6l-1.036.259a3.375 3.375 0 0 0-2.455 2.456Z"
-            />
-          </svg>
+      <header className="flex items-center justify-between px-5 h-14 border-b border-border bg-surface shrink-0">
+        <div className="flex items-center gap-3">
+          <div className="w-9 h-9 rounded-xl bg-gradient-to-br from-[#da7756] to-[#c4623f] flex-center shadow-sm">
+            <svg
+              className="w-5 h-5 text-white"
+              fill="none"
+              viewBox="0 0 24 24"
+              strokeWidth={1.5}
+              stroke="currentColor"
+            >
+              <path
+                strokeLinecap="round"
+                strokeLinejoin="round"
+                d="M9.813 15.904 9 18.75l-.813-2.846a4.5 4.5 0 0 0-3.09-3.09L2.25 12l2.846-.813a4.5 4.5 0 0 0 3.09-3.09L9 5.25l.813 2.846a4.5 4.5 0 0 0 3.09 3.09L15.75 12l-2.846.813a4.5 4.5 0 0 0-3.09 3.09ZM18.259 8.715 18 9.75l-.259-1.035a3.375 3.375 0 0 0-2.455-2.456L14.25 6l1.036-.259a3.375 3.375 0 0 0 2.455-2.456L18 2.25l.259 1.035a3.375 3.375 0 0 0 2.455 2.456L21.75 6l-1.036.259a3.375 3.375 0 0 0-2.455 2.456Z"
+              />
+            </svg>
+          </div>
+          <div>
+            <h1 className="text-sm font-semibold text-foreground leading-tight">
+              GENOME Service Agent
+            </h1>
+            <p className="text-[11px] text-muted-foreground">
+              Powered by Claude
+            </p>
+          </div>
         </div>
-        <div>
-          <h1 className="text-sm font-semibold text-foreground">
-            GENOME Service Agent
-          </h1>
-          <p className="text-xs text-muted-foreground">
-            Grounded banking query assistant
-          </p>
-        </div>
+
+        {selectedCustomer && (
+          <div className="flex items-center gap-2 text-xs text-muted-foreground">
+            <div className="w-2 h-2 rounded-full bg-success" />
+            <span>{selectedCustomer.name}</span>
+          </div>
+        )}
       </header>
 
       <CustomerSelector
@@ -109,7 +118,10 @@ export default function ChatContainer({ initialCustomers }: ChatContainerProps) 
       />
 
       {error && (
-        <div className="mx-4 mt-3 px-4 py-2 bg-danger/10 border border-danger/20 rounded-lg text-sm text-danger">
+        <div className="mx-4 mt-3 px-4 py-2.5 bg-danger/10 border border-danger/20 rounded-xl text-sm text-danger flex items-center gap-2">
+          <svg className="w-4 h-4 shrink-0" fill="none" viewBox="0 0 24 24" strokeWidth={2} stroke="currentColor">
+            <path strokeLinecap="round" strokeLinejoin="round" d="M12 9v3.75m9-.75a9 9 0 1 1-18 0 9 9 0 0 1 18 0Zm-9 3.75h.008v.008H12v-.008Z" />
+          </svg>
           {error}
         </div>
       )}
