@@ -128,6 +128,7 @@ Every request writes one JSON line to `logs/traces.jsonl` with trace_id, per-loo
 | **Cost is estimated** | Token counts come from provider's `usage` field, cost uses fixed Sonnet pricing ($3/$15 per 1M tokens). CLI provider reports approximate tokens. | Use Anthropic's billing API or track actual invoice data. |
 | **Retrieval doesn't cross-link by account state** | The agent fetches account data, but retrieval doesn't know account context. KYC-related policies aren't retrieved for limit increase queries unless the query mentions KYC. | Pre-fetch account state before retrieval, inject account flags (e.g. `kyc_overdue`) into the retrieval query. |
 | **Verifier tokens not in cost** | The retrieval LLM verification call tokens aren't included in the per-request cost estimate. | Accumulate verifier tokens into the trace as a separate field. |
+| **SentenceTransformer dropped for deployment** | `sentence-transformers` + PyTorch add ~5GB, exceeding free-tier RAM (512MB). TF-IDF fallback is used instead. For 12 small docs the quality difference is minimal — BM25 handles exact matches, TF-IDF handles semantic similarity. | Re-add `sentence-transformers` when deploying to a 1GB+ RAM instance. |
 
 ---
 
@@ -258,7 +259,7 @@ Each trace includes: `trace_id`, `customer_id`, `query`, `model`, `llm_calls` (p
 |---------|---------|----------|
 | **Corpus size** | 12 docs in memory | Vector DB (pgvector/Qdrant), chunking, re-ranking pipeline |
 | **Concurrency** | Sync Python, 1 request/thread | Async FastAPI + connection pooling |
-| **Retrieval** | BM25 + SentenceTransformer in-process | Dedicated search service, pre-computed embeddings, cache layer |
+| **Retrieval** | BM25 + TF-IDF in-process (SentenceTransformer removed for deployment — see note below) | Dedicated search service, pre-computed embeddings, cache layer |
 | **Cost tracking** | Estimated from token counts | Anthropic billing API, per-customer cost attribution |
 | **SLA config** | Hardcoded `QUEUE_SLA` dict | Parse from policy doc at startup or store in database |
 | **Streaming** | Full response after all loops | SSE events for tool progress + streamed final response |
