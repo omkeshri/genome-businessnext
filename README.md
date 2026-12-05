@@ -2,6 +2,8 @@
 
 A credit card customer service agent that answers queries grounded in a 12-document policy corpus and 10 synthetic customer accounts. Every factual claim is backed by a policy citation. The agent refuses to hallucinate, declines out-of-scope queries, and resists prompt injection.
 
+> **Note:** The live deployed version does not use SentenceTransformer for semantic search because `sentence-transformers` + PyTorch exceed the free-tier server memory limit (~512 MB). It falls back to TF-IDF cosine similarity instead, so semantic search may be less effective on the live version. To see the full hybrid retrieval (BM25 + SentenceTransformer), please run the project locally — the embedding model loads automatically if the dependency is available.
+
 ---
 
 ## Architecture
@@ -22,7 +24,7 @@ Customer message
 │  1. BM25 keyword scoring (all 12 docs)       │
 │  2. Semantic scoring (SentenceTransformer     │
 │     or TF-IDF fallback)                      │
-│  3. RRF fusion → top 10 candidates           │
+│  3. RRF fusion → top 5 candidates            │
 │  4. LLM relevance verification → max 3 docs  │
 └──────────────────────────────────────────────┘
        │
@@ -90,7 +92,7 @@ Customer message
 The 12 policy docs average ~600 bytes each. Chunking would lose cross-section context for no benefit. Each doc fits entirely in the LLM context window.
 
 ### 2. Hybrid retrieval with LLM verification
-BM25 catches exact terms (`POL-SVC-006`, `dispute`). Semantic search catches intent (`my card was used somewhere I've never been` → dispute policy). RRF fuses both rankings. LLM verification filters the top 10 down to max 3 relevant docs before the agent sees them.
+BM25 catches exact terms (`POL-SVC-006`, `dispute`). Semantic search catches intent (`my card was used somewhere I've never been` → dispute policy). RRF fuses both rankings. LLM verification filters the top 5 down to max 3 relevant docs before the agent sees them.
 
 ### 3. `respond_to_customer` tool trick
 Instead of hoping the LLM returns valid JSON, we define a tool with the exact output schema. The LLM "calls" it, giving us guaranteed structured output with `response_type`, `message`, and `citations[]`. Works across all providers.
@@ -178,6 +180,13 @@ genome-businessnext/
 │   │   └── styles/                      # globals.css (Tailwind v4 tokens)
 │   ├── package.json
 │   └── next.config.ts
+├── data/
+│   ├── accounts.json                    # 10 synthetic customer accounts
+│   ├── policy_corpus/                   # 12 policy markdown documents
+│   └── eval_seed.csv                    # Original 12 seed eval cases
+├── results/                             # Manually saved eval results for reviewer reference
+│   ├── eval_cases_results.csv           # Per-case pass/fail with citations
+│   └── report_*.json                    # Full JSON report with judge details
 └── README.md
 ```
 
@@ -251,18 +260,3 @@ tail -1 logs/traces.jsonl | python -m json.tool
 
 Each trace includes: `trace_id`, `customer_id`, `query`, `model`, `llm_calls` (per-loop tokens), `total_input_tokens`, `total_output_tokens`, `estimated_cost_usd`, `tool_calls`, `response_type`, `latency_ms`, `errors`.
 
----
-
-## Scaling to Production
-
-| Concern | Current | At Scale |
-|---------|---------|----------|
-| **Corpus size** | 12 docs in memory | Vector DB (pgvector/Qdrant), chunking, re-ranking pipeline |
-| **Concurrency** | Sync Python, 1 request/thread | Async FastAPI + connection pooling |
-| **Retrieval** | BM25 + TF-IDF in-process (SentenceTransformer removed for deployment — see note below) | Dedicated search service, pre-computed embeddings, cache layer |
-| **Cost tracking** | Estimated from token counts | Anthropic billing API, per-customer cost attribution |
-| **SLA config** | Hardcoded `QUEUE_SLA` dict | Parse from policy doc at startup or store in database |
-| **Streaming** | Full response after all loops | SSE events for tool progress + streamed final response |
-| **Traces** | Append to local JSONL | Ship to observability platform (Datadog, OpenTelemetry) |
-| **Prompt versioning** | Manual version bump | Hash-based versioning, A/B testing framework |
-| **Account-aware retrieval** | Retrieval doesn't know account state | Pre-fetch account flags, inject into retrieval query for context-aware doc ranking |
